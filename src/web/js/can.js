@@ -113,7 +113,9 @@ function buildCanRows() {
 }
 
 function renderCanModal(snap) {
-  if (!$('#canModal') || $('#canModal').classList.contains('hidden')) return;
+  // CAN 表单现在住在「设置 → CAN」页里：设置弹窗没开就什么都不做
+  const modal = $('#settingsModal');
+  if (!modal || modal.classList.contains('hidden')) return;
   const can = (snap && snap.can) || {};
   const device = can.device || {};
   const info = $('#canDevInfo');
@@ -123,13 +125,17 @@ function renderCanModal(snap) {
         + '  序列号=' + (device.serial || '?')
       : ('未连接' + (can.message ? '：' + can.message : ''));
   }
-  const typeSel = $('#canDeviceType');
-  if (typeSel) {
-    const cfgType = (snap.config && snap.config.can && snap.config.can.device_type) || 0;
-    typeSel.value = String(cfgType);
-    if (typeSel.value === '' ) typeSel.value = '0';
+  // 表格只在打开设置时建一次；此后快照到来不重建，否则用户正在改的格子会被秒覆盖
+  if (!S.canFormBuilt) {
+    const typeSel = $('#canDeviceType');
+    if (typeSel) {
+      const cfgCan = ((snap.settings || {}).can) || {};
+      typeSel.value = String(cfgCan.device_type || 0);
+      if (typeSel.value === '') typeSel.value = '0';
+    }
+    buildCanRows();
+    S.canFormBuilt = true;
   }
-  buildCanRows();
   renderDbcRows(snap);
 }
 
@@ -182,13 +188,7 @@ async function applyCanConfig() {
 }
 
 function bindCanModal() {
-  const openBtn = $('#btnCanCfg');
-  if (openBtn) {
-    openBtn.addEventListener('click', () => {
-      $('#canModal').classList.remove('hidden');
-      renderCanModal(S.snapshot || {});
-    });
-  }
+  // 入口已并入「设置 → CAN」，这里只绑 CAN 页里的控件
   const apply = $('#btnCanApply');
   if (apply) apply.addEventListener('click', applyCanConfig);
 

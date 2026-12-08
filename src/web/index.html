@@ -19,34 +19,15 @@
     <span class="sim-badge hidden" id="simBadge" title="模拟模式：不连接任何真实硬件">模拟</span>
   </div>
 
-  <div class="runstate" id="runstate">
-    <span class="pill" id="phasePill">空闲</span>
-    <span class="run-meta">
-      <span id="runScenario">未载入剧本</span>
-      <span class="sep">·</span>
-      <span id="runIteration">第 0 轮</span>
-      <span class="sep">·</span>
-      <span id="runStateName">—</span>
-    </span>
-    <span class="run-clock" id="runClock">0.0s</span>
-  </div>
+  <!-- 顶栏只放页面切换：功能内容都归各自页面 -->
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" id="navWorkbench" data-page="workbench" title="剧本编排与运行（工作台）">工作台</button>
+    <button class="nav-tab" id="navMeterTest" data-page="meter" title="仪表测试">仪表测试</button>
+  </nav>
 
-  <div class="top-actions">
-    <button class="btn primary" id="btnStart" title="开始执行剧本（Space）">
-      <span class="ico">▶</span><span>运行</span>
-    </button>
-    <button class="btn" id="btnPause" title="暂停 / 恢复（P）">
-      <span class="ico" id="pauseIco">⏸</span><span id="pauseLabel">暂停</span>
-    </button>
-    <button class="btn danger" id="btnStop" title="停止（Esc）">
-      <span class="ico">■</span><span>停止</span>
-    </button>
-    <button class="btn warn" id="btnFreeze" title="立刻抓现场并保持不动电">
-      <span class="ico">⚡</span><span>保留现场</span>
-    </button>
-    <button class="btn" id="btnCanCfg" title="CAN 设备 / 波特率 / DBC">CAN</button>
-    <button class="btn ghost" id="btnSettings" title="设置（硬件 / 保全 / 保留策略）">⚙</button>
-  </div>
+  <span class="spacer"></span>
+
+  <button class="btn ghost" id="btnSettings" title="设置（硬件 / CAN / 现场保全 / 保留策略）">⚙</button>
 </header>
 
 <main class="layout">
@@ -136,47 +117,98 @@
     </section>
   </aside>
 
-  <!-- ============================ 中：剧本时间线 ============================ -->
+  <!-- ============================ 中：工作台 / 仪表测试 ============================ -->
   <section class="col col-center">
-    <div class="scenario-bar">
-      <input class="scenario-name" id="scenarioName" placeholder="剧本名称">
-      <div class="scenario-meta">
-        <label class="field">
-          <span>循环</span>
-          <input type="number" min="0" id="scenarioLoops" title="0 = 无限循环">
-        </label>
-        <label class="field">
-          <span>轮间隔</span>
-          <input type="number" min="0" step="100" id="scenarioInterval" title="毫秒">
-          <em>ms</em>
-        </label>
-        <label class="field">
-          <span>CAN</span>
-          <select id="scenarioCanMode">
-            <option value="none">不启用</option>
-            <option value="tx">随机发送</option>
-            <option value="rx">只接收</option>
-          </select>
-        </label>
-        <label class="check" title="剧本主动断电期间，自动静默「掉线/静默」类监看，避免把预期掉电判成事故">
-          <input type="checkbox" id="scenarioMute"> 断电静默
-        </label>
-        <span class="estimate" id="scenarioEstimate"></span>
+
+    <!-- 工作台页：运行工具条 + 剧本条 + 时间线 -->
+    <div class="center-page" id="pageWorkbench">
+      <div class="scenario-bar">
+        <div class="bar-row bar-run">
+          <span class="pill" id="phasePill">空闲</span>
+          <span class="run-clock" id="runClock">0.0s</span>
+          <span class="run-meta">
+            <span id="runScenario">未载入剧本</span>
+            <span class="sep">·</span>
+            <span id="runIteration">第 0 轮</span>
+            <span class="sep">·</span>
+            <span id="runStateName">—</span>
+          </span>
+          <span class="spacer"></span>
+          <div class="run-actions">
+            <button class="btn primary" id="btnStart" title="开始执行剧本（Space）">
+              <span class="ico">▶</span><span>运行</span>
+            </button>
+            <button class="btn" id="btnPause" title="暂停 / 恢复（P）">
+              <span class="ico" id="pauseIco">⏸</span><span id="pauseLabel">暂停</span>
+            </button>
+            <button class="btn danger" id="btnStop" title="停止（Esc）">
+              <span class="ico">■</span><span>停止</span>
+            </button>
+            <button class="btn warn" id="btnFreeze" title="立刻抓现场并保持不动电">
+              <span class="ico">⚡</span><span>保留现场</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bar-row bar-scenario">
+          <input class="scenario-name" id="scenarioName" placeholder="剧本名称">
+          <div class="scenario-tools">
+            <select class="mini-select" id="scenarioFiles" title="载入已保存的剧本"></select>
+            <button class="btn" id="btnScenarioLoad">载入</button>
+            <button class="btn" id="btnScenarioSave">保存</button>
+            <button class="btn" id="btnScenarioNew">新建</button>
+          </div>
+        </div>
+
+        <div class="bar-row bar-meta">
+          <div class="scenario-meta">
+            <label class="field">
+              <span>循环</span>
+              <input type="number" min="0" id="scenarioLoops" title="0 = 无限循环">
+            </label>
+            <label class="field">
+              <span>轮间隔</span>
+              <input type="number" min="0" step="100" id="scenarioInterval" title="毫秒">
+              <em>ms</em>
+            </label>
+            <label class="field">
+              <span>CAN</span>
+              <select id="scenarioCanMode">
+                <option value="none">不启用</option>
+                <option value="tx">随机发送</option>
+                <option value="rx">只接收</option>
+              </select>
+            </label>
+            <label class="check" title="剧本主动断电期间，自动静默「掉线/静默」类监看，避免把预期掉电判成事故">
+              <input type="checkbox" id="scenarioMute"> 断电静默
+            </label>
+          </div>
+          <span class="spacer"></span>
+          <span class="estimate" id="scenarioEstimate"></span>
+        </div>
       </div>
-      <div class="scenario-tools">
-        <select class="mini-select" id="scenarioFiles" title="载入已保存的剧本"></select>
-        <button class="btn tiny" id="btnScenarioLoad">载入</button>
-        <button class="btn tiny" id="btnScenarioSave">保存</button>
-        <button class="btn tiny" id="btnScenarioNew">新建</button>
+
+      <div class="timeline-wrap">
+        <div class="timeline" id="timeline"></div>
+        <div class="timeline-foot">
+          <button class="btn add-state" id="btnAddState">＋ 添加状态</button>
+          <span class="hint">拖动左侧 ⠿ 调整顺序 · 点卡片编辑 · Alt+↑/↓ 移动选中卡</span>
+        </div>
       </div>
     </div>
 
-    <div class="timeline-wrap">
-      <div class="timeline" id="timeline"></div>
-      <div class="timeline-foot">
-        <button class="btn add-state" id="btnAddState">＋ 添加状态</button>
-        <span class="hint">拖动左侧 ⠿ 调整顺序 · 点卡片编辑 · Alt+↑/↓ 移动选中卡</span>
-      </div>
+    <!-- 仪表测试页：占中间这一列（壳子） -->
+    <div class="center-page hidden" id="pageMeter">
+      <section class="panel meter-shell" id="meterShell">
+        <div class="panel-head">
+          <h3>仪表测试</h3>
+          <span class="hint">页面壳子，内容后续填充</span>
+        </div>
+        <div class="meter-placeholder">
+          <b>仪表测试</b>
+          <small>入口与布局已就位，具体内容后续填充。</small>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -341,126 +373,137 @@
   </div>
 </div>
 
-<!-- ============================ 设置 ============================ -->
-<div class="overlay hidden" id="canModal">
-  <div class="modal" style="width:min(1220px, 96vw)">
-    <div class="modal-head">
-      <h2>CAN 设备与通道</h2>
-      <button class="btn ghost" data-close="canModal">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="stim-row" style="align-items:center; gap:12px; flex-wrap:wrap">
-        <label class="field"><span>设备类型</span>
-          <select id="canDeviceType" class="mini-select">
-            <option value="0">自动识别</option>
-            <option value="41">USBCANFD-200U</option>
-            <option value="42">USBCANFD-400U</option>
-            <option value="43">USBCANFD-800U</option>
-            <option value="4">USBCAN-II</option>
-            <option value="3">USBCAN-I</option>
-          </select>
-        </label>
-        <label class="field"><span>索引</span>
-          <input id="canDeviceIndex" class="mini-input" type="number" value="0" min="0" style="width:60px">
-        </label>
-        <div style="display:inline-flex; gap:6px">
-          <button class="btn tiny" id="btnCanOpen">打开设备</button>
-          <button class="btn tiny ghost" id="btnCanClose">关闭设备</button>
-        </div>
-        <span class="hint" id="canDevInfo"></span>
-      </div>
-
-      <table class="tbl" id="canChTable" style="margin-top:12px; table-layout:auto">
-        <thead>
-          <tr>
-            <th>通道</th><th>启用</th><th>协议</th><th>FD 标准</th><th>加速</th>
-            <th>仲裁波特率</th><th>采样点%</th><th>数据波特率</th><th>采样点%</th>
-            <th>模式</th><th>终端电阻</th><th>启停</th>
-          </tr>
-        </thead>
-        <tbody id="canChBody"></tbody>
-      </table>
-      <div class="hint" style="margin-top:6px">
-        波特率单位 bps（如 500000）；采样点只在 CAN FD 下生效（80 表示 80%）。改完点「应用并重连」。
-      </div>
-
-      <h3 style="margin:16px 0 6px">DBC 导入</h3>
-      <div class="stim-row" style="align-items:center; gap:10px; flex-wrap:wrap">
-        <label class="field"><span>绑定通道</span>
-          <select id="dbcBus" class="mini-select"></select>
-        </label>
-        <input type="file" id="dbcFile" accept=".dbc,.DBC,text/plain" class="mini-input">
-        <button class="btn tiny ghost" id="btnDbcClear">清除</button>
-        <span class="hint" id="dbcInfo">未导入</span>
-      </div>
-      <div class="scroll" style="max-height:200px; margin-top:8px">
-        <table class="tbl" id="dbcTable">
-          <thead><tr><th>总线</th><th>报文</th><th>信号</th><th>值</th><th>单位</th></tr></thead>
-          <tbody id="dbcBody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" data-close="canModal">关闭</button>
-      <button class="btn primary" id="btnCanApply">应用并重连</button>
-    </div>
-  </div>
-</div>
-
+<!-- ============================ 设置（硬件 / CAN / 保全 / 保留） ============================ -->
 <div class="overlay hidden" id="settingsModal">
-  <div class="modal">
+  <div class="modal wide">
     <div class="modal-head">
       <h2>设置</h2>
       <button class="btn ghost" data-close="settingsModal">✕</button>
     </div>
+
+    <div class="set-tabs">
+      <button class="set-tab active" data-set-tab="hw">硬件</button>
+      <button class="set-tab" data-set-tab="can">CAN</button>
+      <button class="set-tab" data-set-tab="incident">现场保全</button>
+      <button class="set-tab" data-set-tab="retention">保留策略</button>
+    </div>
+
     <div class="modal-body settings">
       <datalist id="portOptions"></datalist>
-      <h4>继电器（上下电）</h4>
-      <div class="form-row">
-        <label class="field"><span>串口</span><input id="setRelayPort" list="portOptions" placeholder="COM5"></label>
-        <label class="field"><span>波特率</span><input type="number" id="setRelayBaud"></label>
-        <label class="check"><input type="checkbox" id="setRelayDry"> 干跑（不驱动继电器）</label>
+
+      <!-- 硬件：继电器 + DUT 串口 -->
+      <div class="set-pane" data-set-pane="hw">
+        <h4>继电器（上下电）</h4>
+        <div class="form-row">
+          <label class="field"><span>串口</span><input id="setRelayPort" list="portOptions" placeholder="COM5"></label>
+          <label class="field"><span>波特率</span><input type="number" id="setRelayBaud"></label>
+          <label class="check"><input type="checkbox" id="setRelayDry"> 干跑（不驱动继电器）</label>
+        </div>
+
+        <h4>DUT 串口（抓取日志 / 判定）</h4>
+        <div class="form-row">
+          <label class="field"><span>串口</span><input id="setSerialPort" list="portOptions" placeholder="COM4"></label>
+          <label class="field"><span>波特率</span><input type="number" id="setSerialBaud"></label>
+          <label class="field"><span>抽样上限</span><input type="number" id="setSerialRate"><em>行/秒</em></label>
+          <label class="field" title="上电/上 IG 后 DUT 启动期间，不把「没 adb / 没日志」判成事故">
+            <span>启动窗口</span><input type="number" id="setBootGrace" step="1000"><em>ms</em>
+          </label>
+        </div>
+        <p class="hint">串口留空 = 自动识别；继电器串口 / 波特率 / 干跑保存即重连。</p>
       </div>
 
-      <h4>DUT 串口（抓取日志 / 判定）</h4>
-      <div class="form-row">
-        <label class="field"><span>串口</span><input id="setSerialPort" list="portOptions" placeholder="COM4"></label>
-        <label class="field"><span>波特率</span><input type="number" id="setSerialBaud"></label>
-        <label class="field"><span>抽样上限</span><input type="number" id="setSerialRate"><em>行/秒</em></label>
-        <label class="field" title="上电/上 IG 后 DUT 启动期间，不把「没 adb / 没日志」判成事故">
-          <span>启动窗口</span><input type="number" id="setBootGrace" step="1000"><em>ms</em>
-        </label>
+      <!-- CAN：设备 / 通道 / DBC / 引擎 -->
+      <div class="set-pane hidden" data-set-pane="can">
+        <h4>CAN 引擎</h4>
+        <div class="form-row">
+          <label class="field"><span>解释器</span><input id="setCanPython" placeholder="py -3.8-32"></label>
+          <label class="field wide"><span>SDK 目录</span><input id="setCanSdk"></label>
+        </div>
+
+        <h4>设备与通道</h4>
+        <div class="form-row" style="align-items:center">
+          <label class="field"><span>设备类型</span>
+            <select id="canDeviceType" class="mini-select">
+              <option value="0">自动识别</option>
+              <option value="41">USBCANFD-200U</option>
+              <option value="42">USBCANFD-400U</option>
+              <option value="43">USBCANFD-800U</option>
+              <option value="4">USBCAN-II</option>
+              <option value="3">USBCAN-I</option>
+            </select>
+          </label>
+          <label class="field"><span>索引</span>
+            <input id="canDeviceIndex" class="mini-input" type="number" value="0" min="0" style="width:60px">
+          </label>
+          <button class="btn tiny" id="btnCanOpen">打开设备</button>
+          <button class="btn tiny ghost" id="btnCanClose">关闭设备</button>
+          <span class="hint" id="canDevInfo"></span>
+        </div>
+
+        <div class="scroll-x">
+          <table class="tbl" id="canChTable" style="table-layout:auto">
+            <thead>
+              <tr>
+                <th>通道</th><th>启用</th><th>协议</th><th>FD 标准</th><th>加速</th>
+                <th>仲裁波特率</th><th>采样点%</th><th>数据波特率</th><th>采样点%</th>
+                <th>模式</th><th>终端电阻</th><th>启停</th>
+              </tr>
+            </thead>
+            <tbody id="canChBody"></tbody>
+          </table>
+        </div>
+        <div class="form-row" style="margin-top:8px; align-items:center">
+          <button class="btn tiny primary" id="btnCanApply">应用 CAN 并重连</button>
+          <span class="hint">波特率单位 bps（如 500000）；采样点只在 CAN FD 下生效（80 表示 80%）。</span>
+        </div>
+
+        <h4>DBC 导入</h4>
+        <div class="form-row" style="align-items:center">
+          <label class="field"><span>绑定通道</span>
+            <select id="dbcBus" class="mini-select"></select>
+          </label>
+          <input type="file" id="dbcFile" accept=".dbc,.DBC,text/plain" class="mini-input">
+          <button class="btn tiny ghost" id="btnDbcClear">清除</button>
+          <span class="hint" id="dbcInfo">未导入</span>
+        </div>
+        <div class="scroll" style="max-height:200px; margin-top:8px">
+          <table class="tbl" id="dbcTable">
+            <thead><tr><th>总线</th><th>报文</th><th>信号</th><th>值</th><th>单位</th></tr></thead>
+            <tbody id="dbcBody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <h4>CAN 引擎</h4>
-      <div class="form-row">
-        <label class="field"><span>解释器</span><input id="setCanPython" placeholder="py -3.8-32"></label>
-        <label class="field wide"><span>SDK 目录</span><input id="setCanSdk"></label>
-        <label class="field"><span>设备类型</span><input type="number" id="setCanType"></label>
-      </div>
-      <div class="form-row" id="setCanChannels"></div>
-
-      <h4>现场保全</h4>
-      <div class="form-row">
-        <label class="field"><span>串口尾部</span><input type="number" id="setIncKb"><em>KB</em></label>
-        <label class="field"><span>事件尾部</span><input type="number" id="setIncEvents"><em>条</em></label>
-        <label class="check"><input type="checkbox" id="setIncShot"> 抓 DUT 截图</label>
-        <label class="check"><input type="checkbox" id="setIncKeep"> 保持现场（不下电）</label>
+      <!-- 现场保全 -->
+      <div class="set-pane hidden" data-set-pane="incident">
+        <h4>现场保全</h4>
+        <div class="form-row">
+          <label class="field"><span>串口尾部</span><input type="number" id="setIncKb"><em>KB</em></label>
+          <label class="field"><span>事件尾部</span><input type="number" id="setIncEvents"><em>条</em></label>
+          <label class="check"><input type="checkbox" id="setIncShot"> 抓 DUT 截图</label>
+          <label class="check"><input type="checkbox" id="setIncKeep"> 保持现场（不下电）</label>
+        </div>
       </div>
 
-      <h4>保留策略</h4>
-      <div class="form-row">
-        <label class="field"><span>最多保留</span><input type="number" id="setRetRuns"><em>次运行</em></label>
-        <label class="field"><span>最长保留</span><input type="number" id="setRetDays"><em>天</em></label>
+      <!-- 保留策略 -->
+      <div class="set-pane hidden" data-set-pane="retention">
+        <h4>保留策略</h4>
+        <div class="form-row">
+          <label class="field"><span>最多保留</span><input type="number" id="setRetRuns"><em>次运行</em></label>
+          <label class="field"><span>最长保留</span><input type="number" id="setRetDays"><em>天</em></label>
+        </div>
       </div>
-      <p class="hint">保存后写回 <span class="mono">config.json</span>；继电器串口/波特率/干跑保存即重连，CAN 的改动在下次连接时生效。</p>
+
+      <p class="hint">保存后写回 <span class="mono">config.json</span>；CAN 通道改动点「应用 CAN 并重连」立即生效，其余改动在下次连接时生效。</p>
     </div>
+
     <div class="modal-foot">
       <button class="btn" data-close="settingsModal">取消</button>
       <button class="btn primary" id="btnSettingsApply">保存</button>
     </div>
   </div>
 </div>
+
 
 <div class="toast-wrap" id="toasts"></div>
 
@@ -505,5 +548,6 @@
 <script src="/static/js/logs.js"></script>
 <script src="/static/js/can.js"></script>
 <script src="/static/js/app.js"></script>
+<script src="/static/js/meter.js"></script>
 </body>
 </html>

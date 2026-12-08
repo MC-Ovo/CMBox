@@ -19,6 +19,7 @@ const S = {
   ruleEditingId: '',
   stateEditingIndex: -1,
   canBus: '',
+  canFormBuilt: false,   // 设置 → CAN 页的通道表是否已建（重建会覆盖正在编辑的输入）
   sseOk: false,
   lastSeq: 0,
   dropped: 0,

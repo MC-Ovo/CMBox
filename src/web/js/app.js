@@ -517,9 +517,25 @@ function bindSettings() {
     if (!S.snapshot) return;
     fillSettings(S.snapshot);
     fillPortOptions(S.snapshot);
+    // CAN 表单：每次打开重建一次（之后快照只更新设备状态，不覆盖正在编辑的格子）
+    S.canFormBuilt = false;
+    if (typeof renderCanModal === 'function') renderCanModal(S.snapshot);
+    switchSetTab('hw');
     $('#settingsModal').classList.remove('hidden');
   });
   $('#btnSettingsApply').addEventListener('click', applySettings);
+  $$('.set-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchSetTab(tab.dataset.setTab));
+  });
+}
+
+function switchSetTab(name) {
+  $$('.set-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.setTab === name));
+  $$('.set-pane').forEach(pane => pane.classList.toggle('hidden', pane.dataset.setPane !== name));
+  // 切到 CAN 页且表单还没建过 → 建一次
+  if (name === 'can' && !S.canFormBuilt && typeof renderCanModal === 'function') {
+    renderCanModal(S.snapshot || {});
+  }
 }
 
 function fillSettings(snap) {
@@ -541,27 +557,13 @@ function fillSettings(snap) {
   $('#setBootGrace').value = probes.boot_grace_ms || 25000;
   $('#setCanPython').value = can.python || '';
   $('#setCanSdk').value = can.sdk_dir || '';
-  $('#setCanType').value = can.device_type || 41;
   $('#setIncKb').value = incident.serial_tail_kb || 256;
   $('#setIncEvents').value = incident.events_tail || 300;
   $('#setIncShot').checked = incident.screenshot !== false;
   $('#setIncKeep').checked = incident.keep_power !== false;
   $('#setRetRuns').value = retention.max_runs || 60;
   $('#setRetDays').value = retention.max_days || 30;
-
-  const wrap = $('#setCanChannels');
-  clear(wrap);
-  const channels = can.channels || {};
-  for (const [bus, item] of Object.entries(channels)) {
-    wrap.appendChild(el('label', { class: 'field' }, [
-      el('span', { text: bus.toUpperCase() + ' 通道' }),
-      el('input', { type: 'number', value: item.ch, dataset: { bus, field: 'ch' }, style: 'width:56px' }),
-    ]));
-    wrap.appendChild(el('label', { class: 'field' }, [
-      el('span', { text: '波特率' }),
-      el('input', { type: 'number', value: item.baud, dataset: { bus, field: 'baud' }, style: 'width:92px' }),
-    ]));
-  }
+  // 设备类型 / 通道表在 CAN 页，由 can.js 的 renderCanModal 填（避免两处控件打架）
 }
 
 function fillPortOptions(snap) {
@@ -575,14 +577,9 @@ function fillPortOptions(snap) {
 }
 
 async function applySettings() {
-  const canChannels = {};
-  $$('#setCanChannels input').forEach(input => {
-    const bus = input.dataset.bus;
-    const field = input.dataset.field;
-    canChannels[bus] = canChannels[bus] || {};
-    canChannels[bus][field] = parseInt(input.value, 10) || 0;
-  });
   const snapshotBefore = S.snapshot || {};
+  const typeSel = $('#canDeviceType');
+  const canBefore = (snapshotBefore.settings || {}).can || {};
   const settings = {
     relay: {
       port: $('#setRelayPort').value.trim(),
@@ -601,10 +598,9 @@ async function applySettings() {
     can: {
       python: $('#setCanPython').value.trim(),
       sdk_dir: $('#setCanSdk').value.trim(),
-      device_type: parseInt($('#setCanType').value, 10) || 41,
-      channels: Object.keys(canChannels).length
-        ? canChannels
-        : ((((snapshotBefore.settings || {}).can) || {}).channels || {}),
+      // 设备类型 / 通道参数在 CAN 页各自有控件，这里保留当前值，改参数走「应用 CAN 并重连」
+      device_type: typeSel ? (parseInt(typeSel.value, 10) || 0) : (canBefore.device_type || 0),
+      channels: canBefore.channels || {},
     },
     incident: {
       serial_tail_kb: parseInt($('#setIncKb').value, 10) || 256,
@@ -632,7 +628,11 @@ function bindKeys() {
     const tag = (ev.target.tagName || '').toLowerCase();
     const editing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (ev.key === 'Escape') {
+      // 先关弹窗；都在页面上按 Esc：仪表测试页退回工作台，工作台页才是「停止」
+      const overlayOpen = $$('.overlay').some(node => !node.classList.contains('hidden'));
       $$('.overlay').forEach(node => node.classList.add('hidden'));
+      if (overlayOpen) return;
+      if (typeof meterIsOpen === 'function' && meterIsOpen()) { showPage('workbench'); return; }
       if (!editing) $('#btnStop').click();
       return;
     }

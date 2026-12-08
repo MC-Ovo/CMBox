@@ -95,7 +95,19 @@ button { cursor: pointer; }
   border: 1px solid #e0a13a;
 }
 
-.runstate { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+/* 顶栏只放页面切换（工作台 / 仪表测试），功能内容各回各页 */
+.nav-tabs { display: flex; align-items: center; gap: 4px; }
+.nav-tab {
+  height: 30px; padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12.5px; font-weight: 600;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.nav-tab:hover { background: var(--panel-2); color: var(--text); }
+.nav-tab.active { color: var(--accent); border-color: var(--accent-dim); background: rgba(47, 214, 192, .08); }
 .pill {
   padding: 4px 11px;
   border-radius: 999px;
@@ -128,7 +140,7 @@ button { cursor: pointer; }
   letter-spacing: .5px;
 }
 
-.top-actions { display: flex; align-items: center; gap: 7px; }
+.run-actions { display: flex; align-items: center; gap: 7px; }
 
 /* ---------------------------------------------------------------- 按钮 */
 .btn {
@@ -302,25 +314,41 @@ button { cursor: pointer; }
 .id-row .dat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .id-row.stale .id { color: var(--warn); }
 
+/* ---------------------------------------------------------------- 中间页 */
+/* 工作台与仪表测试共用中间这一列，同一时刻只显示一个 */
+.center-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* ---------------------------------------------------------------- 剧本条 */
+/* 三排：运行状态+运行控制 / 剧本名+文件 / 剧本参数。中间列很宽，别再挤成一坨 */
 .scenario-bar {
-  display: flex; align-items: center; gap: 12px;
-  padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 14px 16px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  flex-wrap: wrap;
 }
+.bar-row {
+  display: flex; align-items: center; gap: 12px 18px;
+  flex-wrap: wrap; min-width: 0;
+}
+.bar-run { gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.bar-scenario { gap: 12px; }
 .scenario-name {
-  flex: 1; min-width: 160px;
+  flex: 1 1 220px; min-width: 160px;
   background: transparent; border: none; border-bottom: 1px dashed transparent;
-  font-size: 15px; font-weight: 700; letter-spacing: .3px;
-  padding: 3px 0;
+  font-size: 16px; font-weight: 700; letter-spacing: .3px;
+  padding: 4px 0;
 }
 .scenario-name:hover { border-bottom-color: var(--line); }
 .scenario-name:focus { outline: none; border-bottom-color: var(--accent); }
 
-.scenario-meta { display: flex; align-items: center; gap: 10px; }
+/* 通用表单控件（设置弹窗 / 日志工具 / CAN 表都用这一套） */
 .field { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-dim); }
 .field.wide { flex: 1; }
 .field > span { white-space: nowrap; }
@@ -338,8 +366,18 @@ button { cursor: pointer; }
 .field input[type=number] { width: 74px; font-family: var(--mono); }
 .field em { color: var(--text-faint); font-style: normal; font-size: 10.5px; }
 .mini-select { height: 26px; max-width: 190px; }
-.estimate { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
-.scenario-tools { display: flex; align-items: center; gap: 6px; }
+
+/* 剧本条里的控件比设置弹窗里大一号，才好在宽栏里看清楚 */
+.scenario-bar .field { font-size: 12.5px; gap: 7px; }
+.scenario-bar .field input,
+.scenario-bar .field select { height: 30px; font-size: 12.5px; padding: 0 9px; }
+.scenario-bar .field input[type=number] { width: 84px; }
+.scenario-bar .field em { font-size: 11px; }
+.scenario-bar .check { font-size: 12.5px; gap: 6px; }
+.scenario-bar .mini-select { height: 30px; min-width: 170px; max-width: 240px; font-size: 12.5px; }
+.scenario-meta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.estimate { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+.scenario-tools { display: flex; align-items: center; gap: 8px; }
 
 /* ---------------------------------------------------------------- 时间线 */
 .timeline-wrap {
@@ -590,13 +628,14 @@ button { cursor: pointer; }
   animation: pop .14s ease-out;
 }
 .modal.narrow { width: min(620px, 96vw); }
+.modal.wide { width: min(1440px, 96vw); }
 @keyframes pop { from { transform: translateY(8px) scale(.99); opacity: 0; } }
 .modal-head {
   display: flex; align-items: center; gap: 10px;
   padding: 13px 16px; border-bottom: 1px solid var(--line);
 }
 .modal-head h2 { margin: 0; font-size: 15px; flex: 1; }
-.modal-body { padding: 14px 16px; overflow-y: auto; }
+.modal-body { padding: 14px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 .modal-body h4 {
   margin: 16px 0 8px; font-size: 12px; color: var(--text-dim);
   letter-spacing: .6px; text-transform: uppercase;
@@ -687,3 +726,35 @@ select, option { color-scheme: dark; }
 select option { background: #1b2430; color: #e6edf5; }
 
 .probe-row.off { opacity: 0.55; }
+
+/* ==========================================================================
+   仪表测试（中间列的一个页面壳子）
+   ========================================================================== */
+.meter-shell { flex: 1; min-height: 0; }
+.meter-placeholder {
+  flex: 1; display: grid; place-items: center;
+  text-align: center; color: var(--text-faint);
+}
+.meter-placeholder b { display: block; font-size: 14px; color: var(--text-dim); margin-bottom: 6px; }
+.meter-placeholder small { font-size: 11.5px; }
+
+/* ==========================================================================
+   设置弹窗：分小 tab（硬件 / CAN / 现场保全 / 保留策略）
+   ========================================================================== */
+.set-tabs {
+  display: flex; gap: 2px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.set-tab {
+  padding: 9px 14px;
+  background: transparent; border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-faint); font-size: 12.5px; font-weight: 600;
+  transition: color .12s, border-color .12s;
+}
+.set-tab:hover { color: var(--text); }
+.set-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.set-pane.hidden { display: none; }
+.scroll-x { overflow-x: auto; }

@@ -1,13 +1,13 @@
 @echo off
 rem ============================================================
-rem  build_exe.bat - 把工作台打成 CBStudio.exe（单目录 + 控制台）
+rem  build_exe.bat - 把 C^&M Box 打成 CMBox.exe（单目录 + 控制台）
 rem
 rem  用法（脚本在 scripts\ 下，可以在任意目录双击）:
 rem      build_exe.bat          直接打包
 rem      build_exe.bat --clean  先清掉 build\ / dist\ / 旧产物再打包
 rem
 rem  产物（落在工程根目录，双击即用）:
-rem      CBStudio.exe
+rem      CMBox.exe
 rem      _internal\        Python 运行时（必须和 exe 一起拷，不能单独拿 exe）
 rem
 rem  其余目录照旧留在原地，现场可改，不用重打包:
@@ -52,11 +52,11 @@ if /i "%~1"=="--clean" (
     if exist build rmdir /s /q build
     if exist dist rmdir /s /q dist
     if exist _internal rmdir /s /q _internal
-    if exist CBStudio.exe del /q CBStudio.exe
+    if exist CMBox.exe del /q CMBox.exe
 )
 
 echo [*] 打包中（约 1 分钟）...
-%PYCMD% -m PyInstaller --noconfirm --distpath dist --workpath build "scripts\cbstudio.spec"
+%PYCMD% -m PyInstaller --noconfirm --distpath dist --workpath build "scripts\cmbox.spec"
 if errorlevel 1 (
     echo [!] 打包失败，见上方日志。
     pause
@@ -64,9 +64,9 @@ if errorlevel 1 (
 )
 
 echo [*] 释放到工程根目录...
-copy /y "dist\CBStudio\CBStudio.exe" "CBStudio.exe" >nul
+copy /y "dist\CMBox\CMBox.exe" "CMBox.exe" >nul
 if exist _internal rmdir /s /q _internal
-xcopy "dist\CBStudio\_internal" "_internal\" /E /I /Q /Y >nul
+xcopy "dist\CMBox\_internal" "_internal\" /E /I /Q /Y >nul
 if errorlevel 1 (
     echo [!] 复制 _internal 失败。
     pause
@@ -76,8 +76,8 @@ rmdir /s /q dist
 rmdir /s /q build
 
 echo.
-echo [OK] %CD%\CBStudio.exe
+echo [OK] %CD%\CMBox.exe
 echo [i]  双击启动；参数与 run_studio.bat 相同：--sim / --port 9000 / --no-browser / --dry-run
-echo [i]  发布整个工程文件夹时，CBStudio.exe 与 _internal\ 要一起带上。
+echo [i]  发布整个工程文件夹时，CMBox.exe 与 _internal\ 要一起带上。
 pause
 endlocal

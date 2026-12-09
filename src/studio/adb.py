@@ -388,7 +388,7 @@ class AdbRunner(object):
         if fourcc not in ("XR24", "AR24", "AB24", "RG24"):
             raise RuntimeError("暂不支持的像素格式 %s" % fourcc)
 
-        handle, local_raw = tempfile.mkstemp(suffix=".bin", prefix="cbstudio_vop_")
+        handle, local_raw = tempfile.mkstemp(suffix=".bin", prefix="cmbox_vop_")
         os.close(handle)
         code, output = self.run(["pull", name, local_raw], timeout=60.0)
         self._dev("rm -f %s" % name, timeout=10)
@@ -434,8 +434,8 @@ class AdbRunner(object):
         """kmsgrab 一帧 -> 拉回 -> 转 PNG。"""
         import tempfile
         import zlib
-        dev_raw = "/tmp/cbstudio_shot.raw"
-        dev_err = "/tmp/cbstudio_shot.err"
+        dev_raw = "/tmp/cmbox_shot.raw"
+        dev_err = "/tmp/cmbox_shot.err"
         crtc = self._find_crtc()
         self._dev("rm -f %s %s" % (dev_raw, dev_err), timeout=10.0)
         self._dev("kmsgrab --crtc %d > %s 2>%s" % (crtc, dev_raw, dev_err), timeout=40.0)
@@ -451,7 +451,7 @@ class AdbRunner(object):
         if size != src_w * src_h * 4:
             raise RuntimeError("raw 大小 %d != %dx%dx4" % (size, src_w, src_h))
 
-        handle, local_raw = tempfile.mkstemp(suffix=".raw", prefix="cbstudio_")
+        handle, local_raw = tempfile.mkstemp(suffix=".raw", prefix="cmbox_")
         os.close(handle)
         code, output = self.run(["pull", dev_raw, local_raw], timeout=60.0)
         self._dev("rm -f %s %s" % (dev_raw, dev_err), timeout=10.0)

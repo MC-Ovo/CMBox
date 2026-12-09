@@ -1,9 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""cbstudio.spec — CBStudio 打包配置（PyInstaller 6.x）
+"""cmbox.spec — C&M Box 打包配置（PyInstaller 6.x）
 
 形态（与现场约定一致）：
 
-* **单目录**：产出 ``CBStudio.exe`` + ``_internal/``（Python 运行时），放在工程根目录，
+* **单目录**：产出 ``CMBox.exe`` + ``_internal/``（Python 运行时），放在工程根目录，
   与 ``src/ sdk/ scenarios/ config.json data/`` 同级；
 * **保留控制台**：双击能看到地址/串口/CAN 状态与报错，Ctrl+C 退出；
 * **外置可改**：``src/web`` ``scenarios`` ``config.json`` ``data`` ``sdk``
@@ -17,7 +17,7 @@
 * ``sdk/zlgcan``：驱动 DLL + kerneldlls，被 32 位子进程按目录加载；
 * ``platform-tools/adb.exe``、32 位解释器：外部工具，按需另放。
 
-构建：``scripts/build_exe.bat``（内部就是 ``pyinstaller scripts/cbstudio.spec``）。
+构建：``scripts/build_exe.bat``（内部就是 ``pyinstaller scripts/cmbox.spec``）。
 """
 
 import os
@@ -39,19 +39,19 @@ VERSION = _read_version()
 _quad = [int(part) if part.isdigit() else 0 for part in VERSION.split('.')][:4]
 _quad += [0] * (4 - len(_quad))
 
-VERSION_FILE = os.path.join(workpath, 'cbstudio_version.txt')
+VERSION_FILE = os.path.join(workpath, 'cmbox_version.txt')
 with open(VERSION_FILE, 'w', encoding='utf-8') as _handle:
     _handle.write('''VSVersionInfo(
   ffi=FixedFileInfo(filevers=%r, prodvers=%r, mask=0x3f, flags=0x0, OS=0x40004,
                     fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('080404b0', [
-        StringStruct('CompanyName', 'CBStudio'),
-        StringStruct('FileDescription', 'CBStudio 台架剧本工作台'),
+        StringStruct('CompanyName', 'C&M Box'),
+        StringStruct('FileDescription', 'C&M Box · Cluster&MCU 台架剧本工作台'),
         StringStruct('FileVersion', '%s'),
-        StringStruct('InternalName', 'CBStudio'),
-        StringStruct('OriginalFilename', 'CBStudio.exe'),
-        StringStruct('ProductName', 'CBStudio'),
+        StringStruct('InternalName', 'CMBox'),
+        StringStruct('OriginalFilename', 'CMBox.exe'),
+        StringStruct('ProductName', 'C&M Box'),
         StringStruct('ProductVersion', '%s')])]),
     VarFileInfo([VarStruct('Translation', [2052, 1200])])
   ]
@@ -85,14 +85,14 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='CBStudio',
+    name='CMBox',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
     console=True,                 # 保留控制台窗口（排障用）
     version=VERSION_FILE,         # exe 属性里的版本号（取自 studio/studio_app.py）
-    icon=os.path.join(ROOT, 'assets', 'cbstudio.ico'),   # 由 scripts/make_icon.py 生成
+    icon=os.path.join(ROOT, 'assets', 'cmbox.ico'),   # 由 scripts/make_icon.py 生成
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
@@ -107,6 +107,6 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='CBStudio',
+    name='CMBox',
     contents_directory='_internal',
 )

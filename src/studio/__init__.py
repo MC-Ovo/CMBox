@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""can_bench_studio — 台架剧本工作台（图形化故障注入 / 抓取判定 / 现场保全）
+"""can_bench_studio — C&M Box 台架剧本工作台（图形化故障注入 / 抓取判定 / 现场保全）
 
 包内模块：
 

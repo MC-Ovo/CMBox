@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CBStudio · 台架剧本工作台 — 深色台架风格
+   C&M Box · 台架剧本工作台 — 深色台架风格
    结构：顶栏 / 三栏工作区（通道·剧本·日志）/ 状态栏 / 弹窗
    ========================================================================== */
 
@@ -74,7 +74,7 @@ button { cursor: pointer; }
   width: 32px; height: 32px;
   display: grid; place-items: center;
   border-radius: 9px;
-  font-weight: 800; font-size: 13px; letter-spacing: .5px;
+  font-weight: 800; font-size: 10.5px; letter-spacing: .2px;
   color: #04120f;
   background: linear-gradient(135deg, var(--accent), #6ef0d6);
   box-shadow: 0 0 18px rgba(47, 214, 192, .35);

@@ -76,7 +76,7 @@ def _make_handler(app):
     """生成绑定了 app 的请求处理器类。"""
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "CBStudio/1.0"
+        server_version = "CMBox/1.0"
         protocol_version = "HTTP/1.1"
 
         # -- 工具 ---------------------------------------------------------

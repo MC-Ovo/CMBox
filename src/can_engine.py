@@ -83,7 +83,8 @@ def _arg_value(flag):
     return None
 
 
-SDK_DIR_HINT = _arg_value("--sdk-dir") or os.environ.get("CBSTUDIO_SDK_DIR") or ""
+SDK_DIR_HINT = (_arg_value("--sdk-dir") or os.environ.get("CMBOX_SDK_DIR")
+                or os.environ.get("CBSTUDIO_SDK_DIR") or "")
 
 
 def _project_sdk_dirs():
@@ -113,7 +114,8 @@ def find_sdk_dir(explicit=None):
     优先级：显式配置 > 环境变量 > 项目内随包的 ``sdk/zlgcan`` > 默认目录 >
     各盘符下的 ``zlgcan*`` 目录。
     """
-    candidates = [explicit, os.environ.get("CBSTUDIO_SDK_DIR"), SDK_DIR_HINT]
+    candidates = [explicit, os.environ.get("CMBOX_SDK_DIR"),
+                  os.environ.get("CBSTUDIO_SDK_DIR"), SDK_DIR_HINT]
     candidates += _project_sdk_dirs()
     candidates.append(DEFAULT_SDK_DIR)
     for root in ("C:\\", "D:\\", "E:\\", "F:\\", os.path.expanduser("~")):

@@ -125,7 +125,7 @@ function applySnapshot(snap, initial) {
   updateLogFoot();
 
   const version = $('#statVersion');
-  if (version) version.textContent = 'CBStudio v' + (snap.version || '') + ' · ' + (snap.host || '') + ':' + (snap.port || '');
+  if (version) version.textContent = 'C&M Box v' + (snap.version || '') + ' · ' + (snap.host || '') + ':' + (snap.port || '');
   const simBadge = $('#simBadge');
   if (simBadge) simBadge.classList.toggle('hidden', !snap.simulate);
   const runDir = $('#statRunDir');

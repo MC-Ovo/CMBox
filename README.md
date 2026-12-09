@@ -1,4 +1,4 @@
-# CBStudio · 台架剧本工作台
+# C&M Box · 台架剧本工作台
 
 > 图形化的台架测试工作台：把「上下电时序 / CAN 断发 / 状态卡编排」做成可拖动的剧本，
 > 边跑边抓 DUT 串口与 adb，出事时**自动保留现场**（日志 / CAN 统计 / 截图一张不落）。
@@ -9,20 +9,20 @@
 
 ## 1. 快速开始
 
-**双击 `CBStudio.exe`** 即可（不需要装 Python）。要传参数就在 cmd 里：
+**双击 `CMBox.exe`** 即可（不需要装 Python）。要传参数就在 cmd 里：
 
 ```bat
 :: 真机（会驱动继电器 / 打开 CAN 设备 / 占用 DUT 串口）
-CBStudio.exe
+CMBox.exe
 
 :: 台架被别人占着时：全模拟，不碰任何硬件
-CBStudio.exe --sim
+CMBox.exe --sim
 
 :: 只干跑继电器（其余真机）
-CBStudio.exe --dry-run
+CMBox.exe --dry-run
 
 :: 不开浏览器 / 换端口 / 启动就连 CAN
-CBStudio.exe --no-browser --port 8800 --connect-can
+CMBox.exe --no-browser --port 8800 --connect-can
 ```
 
 想跑源码（改代码时）用原来的 bat，参数完全一样：
@@ -48,7 +48,7 @@ run_studio.bat --sim
 
 ```
 can_bench_studio\
-├─ CBStudio.exe              双击启动
+├─ CMBox.exe              双击启动
 ├─ _internal\                Python 运行时，必须和 exe 一起拷（单独拿 exe 起不来）
 ├─ run_studio.bat            源码启动（开发用，等价于 python src\app.py）
 ├─ run_sim.bat               仿真模式快捷方式
@@ -57,8 +57,8 @@ can_bench_studio\
 ├─ scenarios\ config.json    剧本与配置，外置，可现场改
 ├─ can_matrix_manifest.json  CAN 报文清单，外置
 ├─ data\                     运行时生成（首次启动自动建）
-├─ scripts\                  build_exe.bat + cbstudio.spec + make_icon.py（打包/图标，日常不用管）
-├─ assets\                   cbstudio.ico（exe 与窗口图标，多尺寸）
+├─ scripts\                  build_exe.bat + cmbox.spec + make_icon.py（打包/图标，日常不用管）
+├─ assets\                   cmbox.ico（exe 与窗口图标，多尺寸）
 ├─ docs\                     README 之外的文档与界面截图
 └─ requirements.txt          源码版的主进程依赖
 ```
@@ -76,8 +76,8 @@ can_bench_studio\
 |---|---|---|
 | 继电器串口 | `relay.port = ""` | 枚举串口，优先 CH340（LCUS-4），跳过 DUT 调试口等占用口，逐个试开直到成功 |
 | ZLG 设备型号 | `can.device_type = 0` | 依次试 USBCANFD 家族与经典盒子，第一个能打开的即当前设备 |
-| 32 位解释器 | `can.python = ""` | 环境变量 `CBSTUDIO_PYTHON`/`CBSTUDIO_PY32` → `py -3.8-32` → 本机 `Python3*-32` / ZCANPRO 自带 `python38` → PATH 上的 `python`；拉起后按 hello 回报的位数筛掉 64 位 |
-| ZLG SDK 目录 | `can.sdk_dir = ""` | 环境变量 `CBSTUDIO_SDK_DIR` → 随包 `sdk/zlgcan` → 默认目录 → 各盘符下含 `zlgcan.dll` 的 `zlgcan*` 目录 |
+| 32 位解释器 | `can.python = ""` | 环境变量 `CMBOX_PYTHON`/`CMBOX_PY32`（旧名 `CBSTUDIO_*` 仍认） → `py -3.8-32` → 本机 `Python3*-32` / ZCANPRO 自带 `python38` → PATH 上的 `python`；拉起后按 hello 回报的位数筛掉 64 位 |
+| ZLG SDK 目录 | `can.sdk_dir = ""` | 环境变量 `CMBOX_SDK_DIR`（旧名 `CBSTUDIO_SDK_DIR` 仍认） → 随包 `sdk/zlgcan` → 默认目录 → 各盘符下含 `zlgcan.dll` 的 `zlgcan*` 目录 |
 | 报文清单 | `can.manifest = "can_matrix_manifest.json"` | 相对路径按工作台目录解析，从任何目录启动都能找到；缺失时报出解析后的绝对路径 |
 | DUT 调试串口 | `probes.serial.port = ""` | 枚举串口，优先 Prolific/FTDI/CP210x（`067B`/`0403`/`10C4`），跳过继电器口（含继电器自动识别的首选口），逐个按波特率试开 |
 | adb 路径 | `probes.adb.exe = ""` | PATH → 随包 `platform-tools/` → Android SDK（`ANDROID_HOME` / `%LOCALAPPDATA%\Android\Sdk`）→ 常见安装位置 |
@@ -101,7 +101,7 @@ can_bench_studio\
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ 顶栏：CBStudio 标题 · [工作台｜仪表测试] 页面切换 · ⚙设置（硬件/CAN/保全/保留）│
+│ 顶栏：C&M Box 标题 · [工作台｜仪表测试] 页面切换 · ⚙设置（硬件/CAN/保全/保留）│
 ├──────────────┬──────────────────────────────────────────┬─────────────────┤
 │ 通道（左）    │ 工作台页（中）                            │ 日志/事故/监看   │
 │ 继电器/ CAN   │  第 1 排：运行状态 · 计时 · 运行/暂停/停止/保留现场 │（右）      │
@@ -301,7 +301,7 @@ ACC（预开机）→ IG（开机）→ 收尾断电。真机实测 11 张卡全
 
 ```
 can_bench_studio/
-├─ CBStudio.exe           exe 入口（免装 Python；`_internal\` 是它的运行时）
+├─ CMBox.exe           exe 入口（免装 Python；`_internal\` 是它的运行时）
 ├─ _internal/             打包的 Python 运行时（生成物，跟着 exe 走）
 ├─ run_studio.bat         源码启动（开发用）
 ├─ run_sim.bat            仿真模式快捷方式
@@ -313,9 +313,9 @@ can_bench_studio/
 │   └─ web/                   前端（原生 HTML/CSS/JS，无构建步骤）
 ├─ scripts/               打包与维护脚本
 │   ├─ build_exe.bat          重新打包 exe（PyInstaller）
-│   ├─ cbstudio.spec          打包配置（单目录 / 控制台 / 图标 / 前端可外置）
-│   └─ make_icon.py           重新生成 assets/cbstudio.ico（多尺寸 + 预览图）
-├─ assets/cbstudio.ico    exe / 窗口图标（大尺寸带 CAN 总线，小尺寸纯字标）
+│   ├─ cmbox.spec          打包配置（单目录 / 控制台 / 图标 / 前端可外置）
+│   └─ make_icon.py           重新生成 assets/cmbox.ico（多尺寸 + 预览图）
+├─ assets/cmbox.ico    exe / 窗口图标（大尺寸带 CAN 总线，小尺寸纯字标）
 ├─ sdk/zlgcan/            ZLG 驱动（32 位子进程加载）
 ├─ scenarios/*.json       剧本
 ├─ config.json            配置（首次启动生成）
@@ -421,7 +421,7 @@ v1.0.7 — 共通化适配（换机器 / 新 clone 直接能跑）：
   不用再单独下 ZLG 的 Python 包；`find_sdk_dir()` 先找项目内的 `sdk/zlgcan`。
 - **32 位解释器自动识别**：`can.python` 留空即可——依次试 `py -3.8-32`、本机
   `Python3*-32` 与 ZCANPRO 自带的 `python38`、PATH 上的 `python`，按子进程 hello
-  回报的位数筛掉 64 位；也可用环境变量 `CBSTUDIO_PYTHON` 强制指定。
+  回报的位数筛掉 64 位；也可用环境变量 `CMBOX_PYTHON` 强制指定（旧名 `CBSTUDIO_PYTHON` 仍认）。
 - **报文清单路径按工作台目录解析**：`can.manifest` 改成相对路径
   `can_matrix_manifest.json`，不再依赖同事机器上的 `F:\…` 绝对路径；清单缺失时
   直接报「报文清单不存在: <解析后的绝对路径>」。

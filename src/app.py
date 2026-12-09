@@ -37,7 +37,7 @@ from studio.studio_app import STUDIO_NAME, VERSION, StudioApp   # noqa: E402
 def build_parser():
     """命令行参数。"""
     parser = argparse.ArgumentParser(
-        description="台架剧本工作台（本地 Web GUI）：故障注入 / 抓取判定 / 现场保全",
+        description="C&M Box 台架剧本工作台（本地 Web GUI）：故障注入 / 抓取判定 / 现场保全",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__)
     parser.add_argument("--host", default=None, help="监听地址（默认取配置 127.0.0.1）")

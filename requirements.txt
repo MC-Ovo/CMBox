@@ -1,4 +1,4 @@
-# CBStudio 台架工作台 —— 主进程依赖
+# C&M Box 台架工作台 —— 主进程依赖
 #
 # 安装：
 #     python -m pip install -r requirements.txt

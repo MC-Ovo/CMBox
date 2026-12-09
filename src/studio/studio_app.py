@@ -34,7 +34,7 @@ from .runner import Runner
 from .sim import SimCanSupervisor
 
 VERSION = "1.0.9"
-STUDIO_NAME = "CBStudio · 台架剧本工作台"
+STUDIO_NAME = "C&M Box · 台架剧本工作台"
 
 
 class StudioApp(object):

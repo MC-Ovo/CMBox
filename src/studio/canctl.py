@@ -86,14 +86,14 @@ _PYTHON_CANDIDATES = None
 def _python_candidates():
     """可能跑得动 can_engine 的解释器（按优先级，进程内缓存一次）。
 
-    顺序：环境变量 ``CBSTUDIO_PYTHON`` / ``CBSTUDIO_PY32`` > py 启动器 >
+    顺序：环境变量 ``CMBOX_PYTHON`` / ``CMBOX_PY32``（沿用旧的 ``CBSTUDIO_*``）> py 启动器 >
     本机扫到的 ``python.exe`` > PATH 上的 python / python3。
     """
     global _PYTHON_CANDIDATES
     if _PYTHON_CANDIDATES is not None:
         return list(_PYTHON_CANDIDATES)
     commands = []
-    for env_name in ("CBSTUDIO_PYTHON", "CBSTUDIO_PY32"):
+    for env_name in ("CMBOX_PYTHON", "CMBOX_PY32", "CBSTUDIO_PYTHON", "CBSTUDIO_PY32"):
         value = os.environ.get(env_name, "").strip()
         if value:
             commands.append(_split_command(value))

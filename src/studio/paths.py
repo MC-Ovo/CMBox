@@ -5,7 +5,7 @@
 
 ``STUDIO_DIR``  工程根（配置 / 剧本 / 数据 / SDK / 双击的 exe 都在这层）::
 
-    CBStudio.exe             双击入口（打包产物）
+    CMBox.exe                双击入口（打包产物）
     _internal/               打包运行时
     run_studio.bat           源码启动
     src/                     源码（app.py / studio / can_engine.py / web）

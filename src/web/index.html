@@ -197,16 +197,62 @@
       </div>
     </div>
 
-    <!-- 仪表测试页：占中间这一列（壳子） -->
+    <!-- 仪表测试页：占中间这一列 -->
     <div class="center-page hidden" id="pageMeter">
       <section class="panel meter-shell" id="meterShell">
         <div class="panel-head">
           <h3>仪表测试</h3>
-          <span class="hint">页面壳子，内容后续填充</span>
+          <span class="hint">按测试项逐个跑；每项填好路径后点开始，跑完回填 OK / NG 条数</span>
         </div>
-        <div class="meter-placeholder">
-          <b>仪表测试</b>
-          <small>入口与布局已就位，具体内容后续填充。</small>
+
+        <div class="meter-list">
+          <!-- 测试项：基本功能显示测试 -->
+          <article class="meter-item" id="meterBasic">
+            <header class="meter-item-head">
+              <div class="meter-item-title">
+                <h4>基本功能测试</h4>
+                <span class="meter-item-desc">逐用例注入 SOME/IP → 抓 5 帧选最佳 → 与基线按 ROI 比对 → 出确认表（4 风格串行）</span>
+              </div>
+              <span class="meter-state" id="meterBadge">待运行</span>
+            </header>
+
+            <div class="meter-fields">
+              <label class="field">
+                <span>输入路径</span>
+                <input id="meterInput" class="mini-input" type="text" spellcheck="false"
+                       placeholder="基线图目录（含 default/classic/power/simple 与 test_baseline.xlsx）">
+              </label>
+              <label class="field">
+                <span>输出路径</span>
+                <input id="meterOutput" class="mini-input" type="text" spellcheck="false"
+                       placeholder="结果目录（每轮生成 时间/shots · diff · xlsx）">
+              </label>
+            </div>
+
+            <div class="meter-actions">
+              <button class="btn primary" id="btnMeterStart">开始测试</button>
+              <button class="btn" id="btnMeterStop" disabled>停止</button>
+              <button class="btn" id="btnMeterCheck">检查输入</button>
+              <button class="btn tiny hidden" id="btnMeterOpen">打开输出目录</button>
+              <span class="meter-stage" id="meterStageText"></span>
+            </div>
+
+            <div class="meter-progress" id="meterProgressWrap">
+              <div class="meter-bar"><i id="meterProgFill"></i></div>
+              <div class="meter-progress-text" id="meterProgText"></div>
+            </div>
+
+            <div class="meter-styles" id="meterStyles"></div>
+
+            <div class="meter-result" id="meterResult">
+              <span class="meter-num ok">OK <b id="meterOk">0</b></span>
+              <span class="meter-num ng">NG <b id="meterNg">0</b></span>
+              <span class="meter-xlsx" id="meterXlsx"></span>
+            </div>
+
+            <div class="meter-msg hidden" id="meterMsg"></div>
+            <ul class="meter-checks hidden" id="meterChecks"></ul>
+          </article>
         </div>
       </section>
     </div>

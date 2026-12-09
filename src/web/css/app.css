@@ -728,15 +728,115 @@ select option { background: #1b2430; color: #e6edf5; }
 .probe-row.off { opacity: 0.55; }
 
 /* ==========================================================================
-   仪表测试（中间列的一个页面壳子）
+   仪表测试（中间列的页面：测试项列表 → 每项一行）
    ========================================================================== */
 .meter-shell { flex: 1; min-height: 0; }
-.meter-placeholder {
-  flex: 1; display: grid; place-items: center;
-  text-align: center; color: var(--text-faint);
+.meter-list {
+  flex: 1; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 12px 14px 16px;
 }
-.meter-placeholder b { display: block; font-size: 14px; color: var(--text-dim); margin-bottom: 6px; }
-.meter-placeholder small { font-size: 11.5px; }
+.meter-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  padding: 14px 16px 12px;
+}
+.meter-item-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px;
+}
+.meter-item-title h4 { margin: 0 0 4px; font-size: 14px; letter-spacing: .4px; }
+.meter-item-desc { font-size: 11.5px; color: var(--text-faint); line-height: 1.5; }
+.meter-state {
+  flex: none;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; letter-spacing: .4px;
+  border: 1px solid var(--line); color: var(--text-dim);
+  background: rgba(255, 255, 255, .03);
+}
+.meter-state.precheck, .meter-state.running, .meter-state.stopping {
+  color: var(--accent); border-color: var(--accent-dim);
+  background: rgba(47, 214, 192, .1);
+}
+.meter-state.done { color: var(--ok); border-color: rgba(74, 222, 128, .4); background: rgba(74, 222, 128, .1); }
+.meter-state.error { color: var(--error); border-color: rgba(255, 93, 108, .45); background: rgba(255, 93, 108, .1); }
+.meter-state.stopped { color: var(--warn); border-color: rgba(255, 184, 77, .4); background: rgba(255, 184, 77, .1); }
+
+.meter-fields { display: flex; flex-direction: column; gap: 8px; }
+.meter-fields .field { display: flex; align-items: center; gap: 10px; }
+.meter-fields .field > span {
+  flex: none; width: 72px; text-align: right;
+  font-size: 12.5px; color: var(--text-dim);
+}
+.meter-fields .mini-input { flex: 1; min-width: 0; height: 30px; font-family: var(--mono); font-size: 12px; }
+
+.meter-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.meter-stage { font-size: 11.5px; color: var(--text-faint); margin-left: 4px; }
+
+.meter-progress { margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+.meter-bar {
+  flex: 1; height: 8px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line-soft);
+}
+.meter-bar i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+  transition: width .3s ease;
+}
+.meter-progress-text { flex: none; font-size: 11.5px; color: var(--text-dim); font-family: var(--mono); }
+
+.meter-styles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.meter-style {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 5px 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .02);
+  min-width: 92px;
+}
+.meter-style b { font-size: 12px; font-weight: 600; color: var(--text-dim); font-family: var(--mono); }
+.meter-style small { font-size: 11px; color: var(--text-faint); font-family: var(--mono); }
+.meter-style.done { border-color: rgba(74, 222, 128, .35); }
+.meter-style.done b { color: var(--text); }
+.meter-style.error { border-color: rgba(255, 93, 108, .45); }
+.meter-style.error small { color: var(--error); }
+.meter-style.running { border-color: var(--accent-dim); }
+
+.meter-result {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-soft);
+}
+.meter-num { font-size: 12.5px; color: var(--text-dim); letter-spacing: .5px; }
+.meter-num b { font-size: 18px; font-family: var(--mono); margin-left: 4px; }
+.meter-num.ok b { color: var(--ok); }
+.meter-num.ng b { color: var(--text-dim); }
+.meter-num.has-ng b { color: var(--error); }
+.meter-xlsx { font-size: 11.5px; color: var(--text-faint); font-family: var(--mono); word-break: break-all; }
+
+.meter-msg {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+  font-size: 12px; line-height: 1.5; word-break: break-all;
+  border: 1px solid var(--line); color: var(--text-dim); background: rgba(255, 255, 255, .03);
+}
+.meter-msg.info { color: var(--accent); border-color: var(--accent-dim); background: rgba(47, 214, 192, .08); }
+.meter-msg.warn { color: var(--warn); border-color: rgba(255, 184, 77, .4); background: rgba(255, 184, 77, .08); }
+.meter-msg.error { color: var(--error); border-color: rgba(255, 93, 108, .45); background: rgba(255, 93, 108, .08); }
+
+.meter-checks {
+  list-style: none; margin: 10px 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: 3px;
+  max-height: 200px; overflow: auto;
+}
+.meter-check {
+  display: flex; gap: 10px; align-items: baseline;
+  font-size: 11.5px; font-family: var(--mono);
+  color: var(--text-faint);
+}
+.meter-check-name { flex: none; width: 130px; color: var(--text-dim); }
+.meter-check.ok .meter-check-name::before { content: '✓ '; color: var(--ok); }
+.meter-check.warn .meter-check-name::before { content: '! '; color: var(--warn); }
+.meter-check.bad .meter-check-name::before { content: '× '; color: var(--error); }
+.meter-check.bad .meter-check-detail { color: var(--error); }
+.meter-check-detail { word-break: break-all; }
 
 /* ==========================================================================
    设置弹窗：分小 tab（硬件 / CAN / 现场保全 / 保留策略）

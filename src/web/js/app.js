@@ -118,6 +118,7 @@ function applySnapshot(snap, initial) {
   renderCanIds(snap);
   renderIncidents(snap);
   if (typeof renderCanModal === "function") renderCanModal(snap);
+  if (typeof renderMeter === "function") renderMeter(snap);
   renderRules(snap);
   applyCounters(snap);
   updateTimelineDynamic();
